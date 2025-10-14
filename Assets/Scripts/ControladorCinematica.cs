@@ -4,13 +4,14 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// La clase para cada diapositiva sigue siendo la misma.
+
+// Ahora 'dialogos' es una lista de strings para permitir múltiples diálogos por imagen.
 [System.Serializable]
 public class DiapositivaCinematica
 {
     public Sprite imagen;
-    [TextArea(3, 10)]
-    public string dialogo;
+    [TextArea(3, 5)]
+    public List<string> dialogos;
 }
 
 public class ControladorCinematica : MonoBehaviour
@@ -18,11 +19,13 @@ public class ControladorCinematica : MonoBehaviour
     public List<DiapositivaCinematica> diapositivas;
     public Image imagenCinematica;
     public TextMeshProUGUI textoDialogo;
-    public float velocidadEscritura = 0.05f; // Puedes ajustar esta velocidad desde el Inspector.
+    public GameObject canvas;//aqui va el canvas de la logica de las cinematicas
+    public float velocidadEscritura = 0.05f;
 
-    private int indiceActual = 0;
-    private bool escribiendoTexto = false; //  Un "flag" para saber si el texto se está escribiendo.
-    private Coroutine corutinaEscritura; // Referencia a la corutina para poder detenerla.
+    private int indiceDiapositivaActual = 0;
+    private int indiceDialogoActual = 0; //Para saber qué diálogo de la lista mostrar.
+    private bool escribiendoTexto = false;
+    private Coroutine corutinaEscritura;
 
     void Start()
     {
@@ -34,7 +37,7 @@ public class ControladorCinematica : MonoBehaviour
 
         if (diapositivas.Count > 0)
         {
-            MostrarDiapositiva(indiceActual);
+            EmpezarCinematica();
         }
         else
         {
@@ -44,83 +47,103 @@ public class ControladorCinematica : MonoBehaviour
 
     void Update()
     {
-        // Si el jugador presiona la barra espaciadora...
         if (Input.GetKeyDown(KeyCode.Space))
         {
-            // ...y el texto se está escribiendo en este momento...
             if (escribiendoTexto)
             {
-                // ...terminamos de escribirlo de golpe.
                 TerminarDeEscribir();
             }
             else
             {
-                // ...si no se está escribiendo, avanzamos a la siguiente diapositiva.
-                AvanzarDiapositiva();
+                // Ahora esta función decide si mostrar el siguiente diálogo o la siguiente diapositiva.
+                Avanzar();
             }
         }
     }
 
-    void AvanzarDiapositiva()
+    void EmpezarCinematica()
     {
-        indiceActual++;
+        indiceDiapositivaActual = 0;
+        indiceDialogoActual = 0;
+        MostrarContenidoActual();
+    }
 
-        if (indiceActual < diapositivas.Count)
+    //LÓGICA DE AVANCE
+    void Avanzar()
+    {
+        // Pasamos al siguiente diálogo en la lista de la diapositiva actual.
+        indiceDialogoActual++;
+
+        // ¿Hay más diálogos en esta misma diapositiva?
+        if (indiceDialogoActual < diapositivas[indiceDiapositivaActual].dialogos.Count)
         {
-            MostrarDiapositiva(indiceActual);
+            // Sí, entonces solo mostramos el siguiente diálogo sin cambiar de imagen.
+            MostrarContenidoActual();
         }
-        else
+        else // Si no hay más diálogos...
         {
-            TerminarCinematica();
+            // ...pasamos a la siguiente diapositiva.
+            indiceDiapositivaActual++;
+
+            // ¿Hay más diapositivas en la cinemática?
+            if (indiceDiapositivaActual < diapositivas.Count)
+            {
+                // Sí, entonces reseteamos el índice de diálogos a 0 y mostramos el contenido.
+                indiceDialogoActual = 0;
+                MostrarContenidoActual();
+            }
+            else
+            {
+                // Si no, la cinemática ha terminado.
+                TerminarCinematica();
+            }
         }
     }
 
-    void MostrarDiapositiva(int indice)
+    // Muestra la imagen y el diálogo correspondientes a los índices actuales.
+    void MostrarContenidoActual()
     {
-        DiapositivaCinematica diapositivaActual = diapositivas[indice];
-        imagenCinematica.sprite = diapositivaActual.imagen;
+        DiapositivaCinematica diapositiva = diapositivas[indiceDiapositivaActual];
+        string dialogo = diapositiva.dialogos[indiceDialogoActual];
 
-        // Antes de empezar a escribir, nos aseguramos de detener cualquier corutina anterior si la hubiera.
+        // Cambiamos la imagen solo si es la primera vez que se muestra (primer diálogo).
+        if (indiceDialogoActual == 0)
+        {
+            imagenCinematica.sprite = diapositiva.imagen;
+        }
+
         if (corutinaEscritura != null)
         {
             StopCoroutine(corutinaEscritura);
         }
-        // Iniciamos la corutina que escribirá el texto letra por letra.
-        corutinaEscritura = StartCoroutine(EscribirTexto(diapositivaActual.dialogo));
+        corutinaEscritura = StartCoroutine(EscribirTexto(dialogo));
     }
 
-    // Corutina para el efecto de máquina de escribir.
     IEnumerator EscribirTexto(string textoCompleto)
     {
-        escribiendoTexto = true; // Activamos el flag
-        textoDialogo.text = ""; // Limpiamos el texto al empezar
-
-        // Recorremos cada letra del texto y la añadimos una por una.
+        escribiendoTexto = true;
+        textoDialogo.text = "";
         foreach (char letra in textoCompleto.ToCharArray())
         {
             textoDialogo.text += letra;
-            yield return new WaitForSeconds(velocidadEscritura); // Esperamos un poquito antes de la siguiente letra.
+            yield return new WaitForSeconds(velocidadEscritura);
         }
-
-        escribiendoTexto = false; // Desactivamos el flag cuando terminamos.
+        escribiendoTexto = false;
     }
 
-    //Método para mostrar el texto completo de inmediato.
     void TerminarDeEscribir()
     {
-        // Si hay una corutina de escritura activa, la detenemos.
         if (corutinaEscritura != null)
         {
             StopCoroutine(corutinaEscritura);
         }
-        // Mostramos el texto completo de la diapositiva actual.
-        textoDialogo.text = diapositivas[indiceActual].dialogo;
-        escribiendoTexto = false; // Desactivamos el flag.
+        textoDialogo.text = diapositivas[indiceDiapositivaActual].dialogos[indiceDialogoActual];
+        escribiendoTexto = false;
     }
 
     void TerminarCinematica()
     {
         Debug.Log("La cinemática ha terminado.");
-        gameObject.SetActive(false);
+        canvas.SetActive(false);
     }
 }
