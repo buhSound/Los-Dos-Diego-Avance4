@@ -119,14 +119,15 @@ public class ControladorCinematica : MonoBehaviour
         corutinaEscritura = StartCoroutine(EscribirTexto(dialogo));
     }
 
-    IEnumerator EscribirTexto(string textoCompleto)
+    IEnumerator EscribirTexto(string textoCompleto)// corutina 
     {
         escribiendoTexto = true;
-        textoDialogo.text = "";
+        textoDialogo.text = "";//limpia 
+        //recorre cada letra del texto
         foreach (char letra in textoCompleto.ToCharArray())
         {
-            textoDialogo.text += letra;
-            yield return new WaitForSeconds(velocidadEscritura);
+            textoDialogo.text += letra;//se añande una letra
+            yield return new WaitForSeconds(velocidadEscritura);//esto pausa la funcion durante unos segundos dado por velocidadEscritura
         }
         escribiendoTexto = false;
     }
