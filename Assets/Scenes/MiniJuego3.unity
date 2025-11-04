@@ -639,12 +639,12 @@ GameObject:
   - component: {fileID: 1703257814}
   - component: {fileID: 1703257813}
   m_Layer: 5
-  m_Name: Canvas
+  m_Name: Cinematicas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1703257812
 RectTransform:
   m_ObjectHideFlags: 0
