@@ -22,12 +22,15 @@ public class PlayerHorseController : MonoBehaviour
     private float currentMoveSpeed;
     private bool isSlowed = false;
     private bool isGrounded;
+    private Animator anim;
+
     private bool gameWon = false; // Para evitar doble "win"
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        currentMoveSpeed = moveSpeed; 
+        currentMoveSpeed = moveSpeed;
+        anim = GetComponent<Animator>();
     }
 
     void Update()
@@ -41,7 +44,11 @@ public class PlayerHorseController : MonoBehaviour
         if (Input.GetKeyDown(jumpKey) && isGrounded)
         {
             rb.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
+            anim.SetTrigger("jump");
         }
+        anim.SetBool("isGrounded", isGrounded);
+        
+
     }
 
     // Colisiones
@@ -84,7 +91,8 @@ public class PlayerHorseController : MonoBehaviour
         gameWon = true;
         currentMoveSpeed = 0; // Detener al jugador
         rb.velocity = Vector2.zero; // Detener toda física
-
+        anim.SetFloat("Speed", 0);
+        anim.SetBool("isGrounded", true);
         //ver que voy hacer para los puntos.
     }
 }
