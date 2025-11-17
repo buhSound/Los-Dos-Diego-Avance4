@@ -17,11 +17,12 @@ public class PlayerHorseController : MonoBehaviour
     public LayerMask groundLayer;     // La capa del suelo
     public float groundCheckRadius = 0.2f;
 
+    
     // Componentes y estado
     private Rigidbody2D rb;
     private float currentMoveSpeed;
     private bool isSlowed = false;
-    private bool isGrounded;
+    public  bool isGrounded;
     private Animator anim;
 
     private bool gameWon = false; // Para evitar doble "win"
@@ -41,12 +42,13 @@ public class PlayerHorseController : MonoBehaviour
        
         isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
 
+        anim.SetBool("isGrounded", isGrounded);
+        
         if (Input.GetKeyDown(jumpKey) && isGrounded)
         {
             rb.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
-            anim.SetTrigger("jump");
+            
         }
-        anim.SetBool("isGrounded", isGrounded);
         
 
     }
@@ -75,6 +77,8 @@ public class PlayerHorseController : MonoBehaviour
         isSlowed = true;
         currentMoveSpeed = moveSpeed * slowdownFactor; // Reducir velocidad
 
+        anim.SetTrigger("Hit");
+
         Debug.Log(gameObject.name + " ¡chocó y va más lento!");
 
         // Esperar la duración de la penalización
@@ -91,8 +95,8 @@ public class PlayerHorseController : MonoBehaviour
         gameWon = true;
         currentMoveSpeed = 0; // Detener al jugador
         rb.velocity = Vector2.zero; // Detener toda física
-        anim.SetFloat("Speed", 0);
-        anim.SetBool("isGrounded", true);
+        anim.speed = 0;
+        
         //ver que voy hacer para los puntos.
     }
 }
