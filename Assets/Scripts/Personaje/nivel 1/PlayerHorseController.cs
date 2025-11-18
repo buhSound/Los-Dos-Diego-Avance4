@@ -5,6 +5,8 @@ public class PlayerHorseController : MonoBehaviour
 {
     [Header("Controles")]
     public KeyCode jumpKey; // La tecla para saltar (Z o L)
+    public GameObject ganado1;
+    public GameObject ganado2;
 
     [Header("Estadísticas de Movimiento")]
     public float moveSpeed = 5f;        // Velocidad normal
@@ -68,6 +70,14 @@ public class PlayerHorseController : MonoBehaviour
         if (other.CompareTag("FinishLine") && !gameWon)
         {
             WinGame();
+            if (gameObject.name == "Player1")
+            {
+                ganado1.SetActive(true);
+            }
+            if (gameObject.name == "Player2")
+            {
+                ganado2.SetActive(true);
+            }
         }
     }
 
@@ -96,7 +106,7 @@ public class PlayerHorseController : MonoBehaviour
         currentMoveSpeed = 0; // Detener al jugador
         rb.velocity = Vector2.zero; // Detener toda física
         anim.speed = 0;
-        
+       
         //ver que voy hacer para los puntos.
     }
 }

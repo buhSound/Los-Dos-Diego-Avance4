@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PlayerMovement : MonoBehaviour
 {
@@ -38,5 +39,16 @@ public class PlayerMovement : MonoBehaviour
 
         float speed = movement.magnitude;
         anim.SetFloat("Speed", speed);
+
     }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Obstacle"))
+        {
+            SceneManager.LoadScene("MiniJuego1");
+        }
+    }
+
+
 }
