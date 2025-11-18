@@ -8,4 +8,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/ParteJugable1.unity
     guid: 2cda990e2423bbf4892e6590ba056729
+  - enabled: 1
+    path: Assets/Scenes/MiniJuego1.unity
+    guid: f251decefc42c2345bd8f0e01f50ee9e
   m_configObjects: {}
